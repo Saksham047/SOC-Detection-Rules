@@ -55,6 +55,13 @@ Tuning ideas:
 - Baseline normal failed login volume by account type.
 - Alert separately on failed attempts only at medium severity.
 
+### Practical tuning notes
+- Review seven days of alerts before changing the threshold. Note the account type, source IP and whether a successful login followed.
+- Keep allowlist entries narrow: one account, one source IP and one computer where possible. Add an owner and an expiry date so old exceptions are reviewed instead of staying forever.
+- Do not allowlist a whole subnet only because one scanner is noisy. A broad exception can hide real password guessing from another host in that range.
+- Treat a successful login after failures as higher priority when the source is external, the account is privileged, or the logon type is unusual for that user.
+- If a service account keeps failing after a password change, fix the stored credential first. Raising the threshold alone hides a broken service and weakens the detection.
+
 ---
 
 ## 🛡️ Recommended Response
