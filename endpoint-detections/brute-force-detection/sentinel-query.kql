@@ -1,0 +1,54 @@
+// Brute Force Detection
+// Microsoft Sentinel KQL
+// Detects 5 or more failed logins in 2 minutes followed by a successful login within 30 minutes.
+
+let lookback = 1d;
+let failedWindow = 2m;
+let successWindow = 30m;
+let threshold = 5;
+
+let failed =
+    SecurityEvent
+    | where TimeGenerated > ago(lookback)
+    | where EventID == 4625
+    | where isnotempty(Account) and isnotempty(IpAddress)
+    | summarize
+        FailedAttempts = count(),
+        FirstFailedTime = min(TimeGenerated),
+        LastFailedTime = max(TimeGenerated)
+      by Account, IpAddress, Computer, bin(TimeGenerated, failedWindow)
+    | where FailedAttempts >= threshold;
+
+let success =
+    SecurityEvent
+    | where TimeGenerated > ago(lookback)
+    | where EventID == 4624
+    | where isnotempty(Account) and isnotempty(IpAddress)
+    | project
+        Account,
+        IpAddress,
+        SuccessComputer = Computer,
+        SuccessTime = TimeGenerated,
+        LogonType;
+
+failed
+| join kind=inner success on Account, IpAddress
+| where SuccessTime > LastFailedTime
+| where SuccessTime <= LastFailedTime + successWindow
+| summarize
+    FailedAttempts = max(FailedAttempts),
+    FirstFailedTime = min(FirstFailedTime),
+    LastFailedTime = max(LastFailedTime),
+    FirstSuccessTime = min(SuccessTime)
+  by Account, IpAddress, Computer, SuccessComputer, LogonType
+| project
+    Account,
+    IpAddress,
+    Computer,
+    SuccessComputer,
+    LogonType,
+    FailedAttempts,
+    FirstFailedTime,
+    LastFailedTime,
+    FirstSuccessTime
+| order by FirstSuccessTime desc

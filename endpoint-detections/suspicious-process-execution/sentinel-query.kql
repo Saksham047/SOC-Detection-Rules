@@ -1,0 +1,35 @@
+// Suspicious Process Execution Detection
+// Microsoft Sentinel KQL using Microsoft Defender DeviceProcessEvents
+// Detects LOLBins with suspicious command line activity launched by Office or script parents.
+
+let lookback = 1d;
+
+DeviceProcessEvents
+| where Timestamp > ago(lookback)
+| where FileName in~ (
+    "mshta.exe",
+    "regsvr32.exe",
+    "wmic.exe",
+    "bitsadmin.exe",
+    "msbuild.exe",
+    "installutil.exe"
+)
+| where ProcessCommandLine has_any (
+    "http://", "https://",
+    "javascript", "vbscript",
+    "DownloadFile", "/transfer",
+    ".xml", ".csproj", ".dll"
+)
+| where InitiatingProcessFileName in~ (
+    "winword.exe", "excel.exe", "outlook.exe",
+    "wscript.exe", "cscript.exe"
+)
+| project
+    Timestamp,
+    DeviceName,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine
+| order by Timestamp desc

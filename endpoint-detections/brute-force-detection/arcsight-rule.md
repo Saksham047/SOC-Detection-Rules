@@ -1,109 +1,92 @@
-# ArcSight Correlation Rule – Brute Force Detection
+# 🔐 ArcSight Correlation Rule – Brute Force Detection
 
----
-
-## 🧾 Rule Name
+## 📌 Rule Name
 Brute Force Login Attempt Detection
 
 ---
 
 ## 🎯 Use Case
-Detect brute force attempts using multiple failed logins (Event ID 4625), and identify possible compromise when followed by a successful login (Event ID 4624).
+Detect brute force attempts using multiple failed logins, and identify possible compromise when followed by a successful login.
 
 ---
 
 ## 📥 Log Source
-
-- Windows Security Events  
-  - **Event ID 4625** → Failed Login  
-  - **Event ID 4624** → Successful Login  
-
----
-
-## ⚙️ ArcSight Rule Configuration
-
-### 📌 Rule Type
-Threshold-Based Correlation Rule
-
----
-## 🌳 Rule Conditions (ArcSight Tree Format)
-
-AND
-├── Category Behavior = /Authentication/Verify
-├── Category Outcome = /Success
-├── Category Technique != /Brute Force/Login
-├── Attacker Address IS NOT NULL
-├── Target Address IS NOT NULL
-├── loginAccount != "Unknown user"
-├── Type IN (Base, Aggregated)
-└── InActiveList("/All Lists/Suspicious_Auth_Activity")
+- Windows Security Events
+  - Event ID 4625: Failed login
+  - Event ID 4624: Successful login
 
 ---
 
-## 🔗 Active List Logic (Supporting Condition)
-
-Suspicious_Auth_Activity is populated when:
-
-AND
-├── deviceEventClassId = "4625"
-├── Attacker Address IS NOT NULL
-└── Aggregation:
-    ├── COUNT >= 5
-    ├── GROUP BY Attacker Address
-    └── WITHIN 2 minutes
+## ⚙️ Rule Type
+Threshold based correlation rule with active list
 
 ---
 
-## 📊 Aggregation (Main Rule)
+## 🟡 Stage 1: Failed Login Detection
 
-├── # of matches: 1  
-└── Time Frame: 2 minutes  
+```text
+deviceEventClassId = "4625"
+AND Attacker Address IS NOT NULL
+AND loginAccount IS NOT NULL
+```
+
+Aggregation:
+- Count >= 5
+- Group by Attacker Address and loginAccount
+- Within 2 minutes
+
+Action:
+- Add Attacker Address and loginAccount to active list `Suspicious_Auth_Activity`
+- Active list expiry: 30 minutes
+
+---
+
+## 🔴 Stage 2: Suspicious Successful Login
+
+```text
+Category Behavior = /Authentication/Verify
+AND Category Outcome = /Success
+AND Attacker Address IS NOT NULL
+AND Target Address IS NOT NULL
+AND loginAccount != "Unknown user"
+AND Type IN (Base, Aggregated)
+AND InActiveList("/All Lists/Suspicious_Auth_Activity")
+```
 
 ---
 
 ## 🧠 Correlation Logic
-
-IF
-├── Source IP present in Active List
-└── Successful login event occurs
-
-THEN
-└── Trigger High Severity Alert
+IF the source IP and account are present in the active list
+AND a successful login occurs within 30 minutes
+THEN trigger a high severity alert.
 
 ---
----
+
 ## 🚨 Alert Details
-
-- Severity:
-  - Medium → Multiple failed attempts  
-  - High → Failed + Successful login correlation  
-
-- Category: Authentication Attack  
-- MITRE ATT&CK: T1110 – Brute Force  
+- Medium severity: Multiple failed attempts only
+- High severity: Failed attempts followed by successful login
+- Category: Authentication Attack
+- MITRE ATT&CK: T1110 Brute Force
 
 ---
 
 ## ⚠️ False Positives
-
-- User entering incorrect password multiple times  
-- Expired credentials  
-- VPN / IP switching  
-- Automated scripts or health checks  
+- User entering an incorrect password repeatedly
+- Expired credentials
+- VPN or IP switching
+- Automated scripts or health checks
 
 ---
 
 ## 🛠️ Recommended Response
-
-- Block source IP (if external)  
-- Lock user account  
-- Force password reset  
-- Notify SOC team  
-- Investigate for lateral movement  
+- Validate the successful login with the user.
+- Check source IP reputation and geolocation.
+- Force password reset if compromise is suspected.
+- Block the source IP if external and malicious.
+- Investigate account activity and lateral movement.
 
 ---
 
 ## 📌 Notes
-
-- Threshold values (8 attempts / 2 min) can be tuned  
-- Baseline behavior should be considered before deployment  
-- Can be implemented using ArcSight ESM with aggregation and event chaining  
+- Threshold: 5 attempts within 2 minutes.
+- Tune the threshold against baseline behaviour before production use.

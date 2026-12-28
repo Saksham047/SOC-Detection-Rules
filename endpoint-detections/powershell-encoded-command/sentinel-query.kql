@@ -1,0 +1,19 @@
+// PowerShell Encoded Command Detection
+// Microsoft Sentinel KQL using Microsoft Defender DeviceProcessEvents
+
+let lookback = 1d;
+
+DeviceProcessEvents
+| where Timestamp > ago(lookback)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine matches regex @"(?i)(^|\s)-(enc|encodedcommand|e)\s+[A-Za-z0-9+/=]{20,}"
+    or ProcessCommandLine has_any ("FromBase64String", "DownloadString", "DownloadFile")
+| project
+    Timestamp,
+    DeviceName,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine
+| order by Timestamp desc
