@@ -1,0 +1,17 @@
+TimeGenerated: 2026-05-07T09:00:00Z
+UserPrincipalName: user1@example.com
+IPAddress: 203.0.113.10
+City: London
+Country: GB
+AppDisplayName: Microsoft 365
+ResultType: 0
+
+--------------------------------------------------
+
+TimeGenerated: 2026-05-07T09:35:00Z
+UserPrincipalName: user1@example.com
+IPAddress: 198.51.100.25
+City: Amsterdam
+Country: NL
+AppDisplayName: Microsoft 365
+ResultType: 0

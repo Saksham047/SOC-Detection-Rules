@@ -37,7 +37,7 @@ Sample logs in this repository are simulated for learning and portfolio use. The
 | [Brute Force Detection](endpoint-detections/brute-force-detection/README.md) | Authentication | T1110 Brute Force | Windows Security Events 4625 and 4624 | ✅ | ✅ |
 | [Suspicious Process Execution](endpoint-detections/suspicious-process-execution/README.md) | Endpoint | T1059, T1204, T1218 | Microsoft Defender DeviceProcessEvents | ✅ | ✅ |
 | [PowerShell Encoded Command Detection](endpoint-detections/powershell-encoded-command/README.md) | Endpoint | T1059.001, T1027 | Microsoft Defender DeviceProcessEvents | ✅ | ✅ |
-| [Impossible Travel Detection](identity-detections/impossible-travel/README.md) | Identity | T1078 Valid Accounts | Microsoft Entra ID SigninLogs | ✅ | 📝 Notes |
+| [Impossible Travel Detection](endpoint-detections/impossible-travel/README.md) | Identity | T1078 Valid Accounts | Microsoft Entra ID SigninLogs | ✅ | 📝 Notes |
 | [Policy Violation Response](soar-playbooks/policy-violation-response/README.md) | SOAR | T1071 Application Layer Protocol | SIEM alert, IP reputation and geolocation | 📝 Design | 📝 Design |
 
 ---
@@ -67,7 +67,6 @@ Each detection includes:
 
 ```text
 endpoint-detections/
-identity-detections/
 soar-playbooks/
 ```
 
